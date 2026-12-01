@@ -1,83 +1,145 @@
 import java.util.Scanner;
 
-public class BankingSystem {
+public class BankingSystem
+{
+    static class Account
+    {
+        private final String name;
+        private double balance;
 
-    static String accountName = "John";
-    static double balance = 1000;
+        Account(String name, double startingBalance)
+        {
+            if (name == null || name.trim().isEmpty())
+            {
+                throw new IllegalArgumentException("Name cannot be empty.");
+            }
+            if (Double.isNaN(startingBalance) || Double.isInfinite(startingBalance) || startingBalance < 0)
+            {
+                throw new IllegalArgumentException("Starting balance cannot be negative");
+            }
+            this.name = name.trim();
+            this.balance = startingBalance;
+        }
 
-    public static void deposit(double a) {
+        public String getName()
+        {
+            return name;
+        }
+        
+        public double getBalance()
+        {
+            return balance;
+        }
 
-        balance = balance + a;
+        public void deposit(double amount)
+        {
+            validateAmount(amount);
+            balance += amount;
+        }
 
-        System.out.println("Deposit successful!");
-        System.out.println("New Balance: " + balance);
-    }
+        public void withdraw(double amount)
+        {
+            validateAmount(amount);
+            if (amount > balance)
+            {
+                throw new IllegalArgumentException("Insufficient balance.");
+            }
+            balance -= amount;
+        }
 
-    public static void withdraw(double a) {
-
-        if (a <= balance) {
-
-            balance = balance - a;
-
-            System.out.println("Withdrawal successful!");
-            System.out.println("New Balance: " + balance);
-
-        } else {
-            System.out.println("Insufficient balance.");
+        private void validateAmount(double amount)
+        {
+            if (Double.isNaN(amount) || Double.isInfinite(amount) || amount <= 0)
+            {
+                throw new IllegalArgumentException("Amount must be a positive number.");
+            }
         }
     }
 
-    public static void display() {
+    private static final int DISPLAY = 1;
+    private static final int DEPOSIT = 2;
+    private static final int WITHDRAW = 3;
+    private static final int EXIT = 4;
 
-        System.out.println("Account Name: " + accountName);
-        System.out.println("Balance: " + balance);
+    private static String formatMoney(double amount)
+    {
+        return String.format("%.2f", amount);
     }
 
-    public static void main(String[] args) {
+    private static void printMenu()
+    {
+        System.out.println("\n==== BANKING SYSTEM ====");
+        System.out.println("1. Display Account");
+        System.out.println("2. Deposit");
+        System.out.println("3. Withdraw");
+        System.out.println("4. Exit");
+        System.out.println("Enter choice: ");
+    }
 
-        Scanner sc = new Scanner(System.in);
+    private static int readChoice(Scanner scanner)
+    {
+        try
+        {
+            return Integer.parseInt(scanner.nextLine().trim());
+        }
+        catch (NumberFormatException e)
+        {
+            return -1;
+        }
+    }
 
-        int choice = 0;
+    private static double readAmount(Scanner scanner)
+    {
+        System.out.println("Enter amount: ");
+        return Double.parseDouble(scanner.nextLine().trim());
+    }
 
-        do {
+    public static void main(String[] args)
+    {
+        Account account = new Account("John", 1000);
 
-            System.out.println("\n===== BANKING SYSTEM =====");
-            System.out.println("1. Display Account");
-            System.out.println("2. Deposit");
-            System.out.println("3. Withdraw");
-            System.out.println("4. Exit");
+        try (Scanner scanner = new Scanner(System.in))
+        {
+            int choice;
 
-            System.out.print("Enter choice: ");
-            choice = sc.nextInt();
+            do
+            {
+                printMenu();
+                choice = readChoice(scanner);
 
-            if (choice == 1) {
-
-                display();
-
-            } else if (choice == 2) {
-
-                System.out.print("Enter amount: ");
-                double amount = sc.nextDouble();
-
-                deposit(amount);
-
-            } else if (choice == 3) {
-
-                System.out.print("Enter amount: ");
-                double amount = sc.nextDouble();
-
-                withdraw(amount);
-
-            } else if (choice == 4) {
-
-                System.out.println("Thank you for banking!");
-
-            } else {
-
-                System.out.println("Invalid choice.");
+                try
+                {
+                    switch (choice)
+                    {
+                        case DISPLAY:
+                            System.out.println("Account Name: " + account.getName());
+                            System.out.println("Balance: " + formatMoney(account.getBalance()));
+                            break;
+                        case DEPOSIT:
+                            account.deposit(readAmount(scanner));
+                            System.out.println("Deposit successful! New balance: " + formatMoney(account.getBalance()));
+                            break;
+                        case WITHDRAW:
+                            account.withdraw(readAmount(scanner));
+                            System.out.println("Withdraw successful! New balance: " + formatMoney(account.getBalance()));
+                            break;
+                        case EXIT:
+                            System.out.println("Thank you for banking!");
+                            break;
+                        default:
+                            System.out.println("Invalid choice.");
+                    }
+                }
+                catch (NumberFormatException e)
+                {
+                    System.out.println("Please enter a valud number.");
+                }
+                catch (IllegalArgumentException e)
+                {
+                    System.out.println(e.getMessage());
+                }
             }
-
-        } while (choice != 4);
-
+            while (choice != EXIT);
+        }
     }
 }
